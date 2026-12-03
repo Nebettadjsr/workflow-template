@@ -1,6 +1,6 @@
 > **Template note.** What belongs in `agent/`: the process (`DEVELOPMENT_WORKFLOW.md`), the role contracts
 > (`SUPERVISOR_INSTRUCTIONS.md`, `PLANNER_INSTRUCTIONS.md`; the coder's is `CLAUDE.md` at the root), rules
-> for running coders in parallel (`PARALLEL_CODERS.md`), the supervisor's lessons (`SUPERVISOR_LESSONS.md`)
+> for running coders in parallel (`PARALLEL_CODERS.md`), when and how to write skills (`SKILLS.md`), the supervisor's lessons (`SUPERVISOR_LESSONS.md`)
 > and worked examples. Everything here is harness: only the supervisor changes it. The files are real GW2
 > copies; examples and issue numbers are GW2's.
 
