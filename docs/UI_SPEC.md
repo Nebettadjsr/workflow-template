@@ -10,12 +10,13 @@ control sits, which texts are exact. Reusable rules for all pages live in `FRONT
 - One section per page or shared element (`## 11. Page frame, header buttons and popups`).
 - Exact visible texts in quotes or bold, exactly as they must appear.
 - Every owner decision with a date. When the owner changes a layout, update the section in place.
-- For each layout change, also say what must **not** move (neighbouring boxes, widths, headings). UI stories
-  copy this into `## Must stay unchanged`; without it a coder may change more than was asked
-  (GW2, 2026-12-03: "detail like Profit" made the whole controls box full width).
+- A layout change is agreed with the owner before it is written here: the supervisor plays it back with a
+  sketch until the owner says it is complete (GW2, 2026-12-03: an unclear "detail like Profit" made the
+  whole controls box full width). Record the agreed result; name what must not move only when that risk
+  came up in the conversation.
 - Name a reference page for one property only ("detail panel starts level with the list, as on Profit"),
   never as a template for the whole layout.
-- Widths and breakpoints in numbers (1024 / 1280 / 1440 px) so checks can measure them.
+- Widths and breakpoints in numbers (for example 1024 / 1280 / 1440 px), not words like "wide".
 
 ## Skeleton
 ```md

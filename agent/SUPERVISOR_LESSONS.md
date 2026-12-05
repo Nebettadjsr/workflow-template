@@ -48,11 +48,16 @@ Each lesson: the rule, why, how to apply.
 
 ## Writing stories
 
-15. **Exact scope for UI stories:** `## Change` names exactly the elements that change;
-    `## Must stay unchanged` names the neighbours that could move. A reference page is cited for one
-    property only. The coder compares before/after screenshots at 1024/1280/1440 px.
-16. **Before/after screenshots around every UI deploy**, taken by the supervisor on production at the
-    same widths; anything the owner did not ask for is a regression to fix before the owner sees it.
+15. **Agree with the owner before writing a story (GW2, 2026-12-05).** Unclear results come from unclear
+    agreement between owner and supervisor, not from the coder. For every task, UI or not, play the result
+    back: the owner's words marked as theirs, your additions marked as proposals with a reason, ending
+    with "what is wrong or missing?". Anything visible gets a sketch (text layout in the chat, or a local
+    visual copy for bigger changes). Write the story only when the owner says it is complete.
+16. **The story is that agreement.** `## Change` names exactly the agreed result; `## Must stay unchanged`
+    only for a risk named in the conversation. A reference page is cited for one property only. After a
+    UI deploy, look at the changed page once. (GW2 first tried hard coder-side guards: mandatory
+    Must stay unchanged, screenshot comparison at three widths, revert-not-explain. They fought the
+    symptom and were removed.)
 17. **UI text minimal:** shortest plain words, no jargon, never restate what a number or colour shows;
     explanations go behind an info button/popup.
 18. **Consistency:** look-alike and work-alike things are identical everywhere (same component, text,

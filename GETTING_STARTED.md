@@ -52,18 +52,21 @@ Create: `auto` (story may be run by the coder), `in-progress` (set by the run), 
 4. Replace the GW2 product sentences in `AGENTS.md` and `CLAUDE.md`.
 
 ## 8. Daily loop
-1. **Idea conversation** (owner + supervisor) → `docs/ideas/<THEME>.md`, questions in one batch.
+1. **Idea conversation** (owner + supervisor) → `docs/ideas/<THEME>.md`, questions in one batch. The supervisor
+   plays the result back (owner's words vs. own proposals, a sketch for anything visible) until the owner
+   says it is complete.
 2. **Requirements and technical analysis** by the supervisor, measurements on real data, one more question batch.
 3. **Spec PR**: rules into DOMAIN_SPEC / UI_SPEC with acceptance-criteria ids; the owner's merge approves.
 4. **Theme issue** with ordered stories (`STORY-<AREA>-<n>: outcome`, label `auto`, `## Dependencies`).
-   UI stories have `## Change` and `## Must stay unchanged`.
+   Each story has `## Change` = exactly the agreed result (`## Must stay unchanged` only for a risk named
+   in the conversation).
 5. **Dispatch**: `gh workflow run claude.yml -f issue=<n>` (two in parallel only on disjoint files).
 6. **Watch**: the supervisor keeps a background watcher on every run and PR until merged.
 7. **Rework**: a PR comment starting with `<!-- gw2-supervisor-direction -->`, label `needs-rework` on the
    issue, dispatch again; resolve review threads after the new commit; remove the label.
 8. **Merge**: the merge gate (`review-merge.yml`) squash-merges when CI is green, Codex has no unresolved
    findings and the run report is complete; supervisor PRs merge via auto-merge.
-9. **Deploy** (standing authorization), screenshots before/after for UI changes, measurements for performance.
+9. **Deploy** (standing authorization); look at a changed page once on production; measurements for performance.
 10. **Owner review on production**; findings become stories; the theme closes; its idea document is archived.
 
 Read next: [agent/DEVELOPMENT_WORKFLOW.md](agent/DEVELOPMENT_WORKFLOW.md) (the full process),
