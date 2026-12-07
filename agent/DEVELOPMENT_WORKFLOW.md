@@ -9,7 +9,7 @@ the reference workflow it was modelled on.
 ```text
 idea conversation ─► requirements ─► technical analysis ─► spec PR (owner merge = approval) ─► theme issue
                                                                                                 │
-owner request ─► planner proposes stories ─► supervisor releases one ─► owner/supervisor dispatches
+owner request ─► supervisor plays back, owner agrees ─► supervisor writes story ─► builder check ─► dispatch
                                                                               │
    merge (auto or supervised) ◄─ CI + Codex review + merge gate ◄─ PR with report ◄─ programmer run
         │                                                                     ▲
@@ -67,7 +67,20 @@ the supervisor plays the result back to the owner (see the supervisor contract) 
 complete. The story then has a `## Change` section naming exactly that result. A `## Must stay unchanged`
 section is added only for a risk named in that conversation. A reference page ("like Crafting Profit") is
 cited for one property only, never as a template for the whole layout. Stories are cut per page group so
-one run can finish (a run that touched seven pages hit the 40-turn limit on 2026-12-03).
+one run can finish (a run that touched seven pages hit the 40-turn limit on 2026-12-03), and a story never
+changes backend and frontend together (owner, 2026-12-05): the backend story comes first, the frontend story
+builds on what it merged.
+
+**Who writes the stories (owner, 2026-12-07).** The supervisor writes the stories itself, in the conversation
+with the owner (play-back until the owner says it is complete). That direct agreement gives the better result
+and is the normal way. The planner is activated only for very large themes, when an approved specification
+has to be cut into many stories at once; the supervisor then plays the planner's proposals back to the owner
+like its own.
+
+**Long data jobs (2026-12-07).** A workflow step stops after 30 minutes. A story whose work includes a long
+live capture (for example a wiki or API crawl over thousands of pages) is split: the story builds and tests the
+capture code on small committed fixtures and does not run the full capture; the supervisor then runs the
+capture locally and commits the pinned snapshot in its own PR; a follow-up story uses the data.
 
 The selector (`select_claude_story.py`) requires a title such as `STORY-WEB-123: Describe the outcome`.
 List prerequisite story IDs under `## Dependencies`; keep unrelated prose under another heading. A bare
@@ -108,8 +121,8 @@ gh workflow run claude.yml --repo Nebettadjsr/GW2 --ref master -f issue=N # exac
 ```
 
 Only an explicit dispatch starts implementation; labels, comments, merges and pushes do not. The workflow
-requires actor `Nebettadjsr` and `refs/heads/master`, has a 45-minute timeout and a turn limit
-(`CLAUDE_MAX_TURNS`, default 40, range 1 to 100). One dispatch makes one attempt. Runs for the same
+requires actor `Nebettadjsr` and `refs/heads/master`, has a 30-minute timeout and a turn limit
+(`CLAUDE_MAX_TURNS`, default 60, range 1 to 100). One dispatch makes one attempt. Runs for the same
 requested issue (or all runs without an issue) queue one after another; runs for different requested issues
 may run in parallel. A run labels its story `in-progress` while it works, and the selector skips such
 stories (a label left by an interrupted run is ignored when no other coder run is active). The issue input accepts only a plain number. When to run coders in parallel: [PARALLEL_CODERS.md](PARALLEL_CODERS.md).

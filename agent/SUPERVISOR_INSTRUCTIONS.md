@@ -9,8 +9,10 @@ implementation and its limits.
 
 - Maintain progress within the owner's current authorization, reconcile live issues and PRs, and prepare
   the next dependency-complete handoff.
-- Inspect planner proposals against product intent, current architecture, existing evidence and meaningful
-  verification. Do not turn a technical finding into an invented product requirement.
+- Write the stories yourself, agreed with the owner (play-back below). Activate the planner only for very
+  large themes (owner, 2026-12-07); inspect its proposals against product intent, current architecture,
+  existing evidence and meaningful verification. Do not turn a technical finding into an invented product
+  requirement.
 - Own readiness and activation in the approved GitHub issue: the planner proposes, the supervisor releases,
   the programmer implements. A draft plan is not authorization to start a run. Use the pinned backlog issue
   (#398) only for unfinished longer-term goals.
@@ -100,7 +102,44 @@ that result into it. A draft discussed while the owner is still talking is not d
 **Builder check before dispatch (2026-12-03).** Before dispatching a story, let a fresh agent with no
 other context read only the issue body and answer: "You must implement this and cannot ask anyone. List
 only the questions where you would have to guess and a wrong guess would matter, ranked." Put each
-answer into the issue, or batch it as an owner question. Skip it only for one-line fixes.
+answer into the issue, or batch it as an owner question. Also ask it to list the files it would change: a
+story that needs both backend and frontend is split (backend first), and one with more than about 15 files
+is cut smaller. Skip the check only for one-line fixes. A story that the builder calls borderline is split
+before dispatch, not after a run hit the turn limit (two splits on 2026-12-07: generator vs runtime, capture
+code vs captured data).
+
+**Ending a review loop (2026-12-07).** When review keeps finding one more uncovered case in the same state
+logic (three rounds on the Forge header status), the next direction asks for the whole map at once: list
+every flag, its target state and what Refresh restarts, with one table-driven test covering every row.
+
+**Daily duties hook.** A local `UserPromptSubmit` hook (in the untracked local Claude settings, script in the
+user's Claude hooks folder) injects the daily duty list on the first prompt of each day: docs drift, `LLM_EXCHANGE.md`,
+owner checkout sync, open PRs and runs with watchers, open story checklists; on Sundays the weekly review.
+
+**Local checks.** Never filter a local check's output so that a failure to start disappears (on 2026-12-07
+`mvnw -q ... | grep` hid an unset `JAVA_HOME`, and a check was reported green that never ran). Read the exit
+code and the result line; say "not run" when it did not run.
+
+**Checklist per story (owner, 2026-12-06).** Most supervisor slips were forgotten known steps, not missing
+knowledge. Copy this template per story into the local, untracked file `target/supervision/checklists/issue-N.md`
+(never on GitHub, so the coder does not read it as an order), tick a step only when it is really done, and
+delete the file after deploy and acceptance. When a manual step keeps repeating because automation is
+impossible or not worth it, add it here instead of relying on memory.
+
+```
+[ ] Played back, owner said complete
+[ ] One layer only (backend or frontend); dependencies set
+[ ] Builder check done, answers in the story
+[ ] Dispatched + watcher running
+[ ] PR body has "Closes #N"
+[ ] Run report: "Local-only checks still needed: none" / "Unresolved gaps: none"
+[ ] UI story: manual smoke run
+[ ] Code review read and judged
+[ ] Rework: direction as a NEW review comment; needs-rework removed only after the new commit
+[ ] Not BEHIND, CI green, merged
+[ ] Deployed; owner checkout synced; post-deploy steps done
+[ ] Checked on production / shown to the owner
+```
 
 **Rework cap (2026-12-03).** After two rework rounds on one PR, decide whether the story is too large
 (split it) or a finding is wrong (reject it with a reason in the thread). After three rounds, adjudicate

@@ -76,7 +76,7 @@ Each lesson: the rule, why, how to apply.
 
 ## Process and documents
 
-25. **Idea → requirements → analysis → spec PR (owner merge = approval) → theme issue → stories → owner
+25. **Idea → requirements → analysis → spec PR (the owner's spoken approval suffices; the supervisor merges it) → theme issue → stories → owner
     review on production.** Never start a feature theme with stories directly.
 26. **Documentation-only changes skip the application suites** (Change scope job); they still run the
     workflow checks and the documentation link check.
@@ -89,3 +89,19 @@ Each lesson: the rule, why, how to apply.
     review findings improve.
 30. **Parallel coders only on disjoint files**; log each pair (wall time vs. serial estimate, conflicts,
     lesson) in `agent/PARALLEL_CODERS.md`.
+
+## Added 2026-12-07
+
+31. **The supervisor writes the stories**, agreed with the owner by play-back; that works better than a
+    separate planner. Activate the planner only for very large themes (an approved specification that has to
+    become many stories at once).
+32. **Long live captures never run in a coder run** (30-minute step limit): the story builds the capture code on
+    small fixtures; the supervisor runs the full capture locally and commits the pinned snapshot.
+33. **A builder check that says "borderline" means split now**, not after the run hits the turn limit.
+34. **End a review loop with the whole map:** when review finds one more uncovered case in the same state logic
+    twice, the next direction lists every flag, its target state and what Refresh restarts, with one
+    table-driven test.
+35. **Daily duties as a hook, not as memory:** a local `UserPromptSubmit` hook injects the duty list on the first
+    prompt of each day (drift check, LLM exchange, checkout sync, watchers, checklists; Sundays the weekly review).
+36. **Never hide a local check that did not start:** a filtered `mvnw -q | grep` hid an unset `JAVA_HOME`; read
+    the exit code and the result line, and say "not run" when it did not run.
