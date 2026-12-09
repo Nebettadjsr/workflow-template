@@ -1,49 +1,46 @@
-# Agent workflow template
+# Agent workflow template: team variant for GitLab
 
-A complete, working setup for building a product with AI agents on GitHub, extracted from the GW2 Crafting
-Tool project (November-December 2026). One human **owner** sets goals and decides product questions; an
-interactive **supervisor** session (Claude Code) prepares and releases stories, merges and deploys;
-**coder** runs (Claude Code in GitHub Actions) implement one story each; a **reviewer** (native Codex PR
-review) checks every PR; CI and a merge gate decide what reaches the default branch; a nightly
-**drift check** compares the documentation with the code.
+A setup for a group of humans who build software together with AI agents on GitLab. Each human works with
+their own **supervisor** (an interactive Claude Code session); **coder** runs implement one released story
+each in the pipeline; a **reviewer**, ideally a different LLM, checks every merge request. Work comes from
+one specification and is traced back to it at every step. The group can be a company team, a class or a
+group of friends.
 
-Start with [GETTING_STARTED.md](GETTING_STARTED.md). A worked example of a two-day run (idea to production,
-two parallel coders, a performance series) is in
-[agent/PO_SUPERVISOR_COWORK_EXAMPLE_2026-12-02.md](agent/PO_SUPERVISOR_COWORK_EXAMPLE_2026-12-02.md).
+The `master` branch holds the original variant for one person on GitHub. This branch is the variant for
+several people on GitLab.
 
-## Folder structure
+## Quick start
 
-```text
-.
-├── AGENTS.md                 binding rules for every agent (roles, harness boundary, doc ownership, review rules)
-├── CLAUDE.md                 the coder's guide (read by claude-code-action)
-├── GETTING_STARTED.md        step-by-step setup of a new project with this workflow
-├── .github/                  the harness: workflows, scripts, issue/PR templates  -> .github/README.md
-├── .claude/skills/           coder skills (boundary-review checklist)
-├── agent/                    process and role contracts for supervisor, planner, coder -> agent/README.md
-├── tasks/lessons.md          short-lived lessons log (harness)
-├── docs/                     product documentation and rule documents             -> docs/README.md
-│   ├── ideas/                one idea document per theme                         -> docs/ideas/README.md
-│   ├── investigations/       dated reports                                       -> docs/investigations/README.md
-│   └── archive/              finished documents                                  -> docs/archive/README.md
-├── scripts/compose-smoke.sh  container smoke used by CI (stack-specific example)
-└── examples/gw2/             the real GW2 documents the templates are based on    -> examples/README.md
-```
+- **Setting up a new project:** [SETUP.md](SETUP.md), once per project.
+- **Joining a project that is set up:** start Claude Code in the repository root; your supervisor runs the
+  onboarding from [GETTING_STARTED.md](GETTING_STARTED.md).
 
-## Real copies and templates
+## Repository layout
 
-| File or folder | Kind | What to do |
-|---|---|---|
-| `.github/**` | real copy | Works as is for a Java/Maven + Vue/npm repo; adapt names, commands, repo owner (see GETTING_STARTED step 6) |
-| `.claude/skills/boundary-review` | real copy | Keep; it is generic |
-| `AGENTS.md`, `CLAUDE.md` | real copy, GW2-flavoured | Keep the structure and rules; replace the GW2 product and architecture sentences |
-| `agent/*.md` | real copy, GW2-flavoured | The process is generic; examples, issue numbers and names are GW2's. Keep, adapt over time |
-| `agent/SUPERVISOR_LESSONS.md` | generalized | The supervisor's lessons; GW2-specific ones are marked |
-| `docs/CODING_GUIDELINES.md`, `docs/TEST_STRATEGY.md`, `docs/FRONTEND_UX_GUIDELINES.md` | real copy (rule documents) | Generic rules; adapt the stack-specific parts |
-| `docs/DOMAIN_SPEC.md`, `UI_SPEC.md`, `ARCHITECTURE.md`, `CURRENT_STATE_SPEC.md`, `KNOWN_PROBLEMS.md`, `PLAYER_AND_PAGE_PURPOSE.md`, `GLOSSARY.md` | template | Fill for your product; each file explains what belongs in it |
-| `docs/ideas/IDEA_TEMPLATE.md` | template | Copy per theme |
-| `docs/*/README.md` | generic | Keep |
-| `examples/gw2/**` | reference only | Read for examples; do not ship |
+| Path | Content |
+|---|---|
+| `agent/` | The AI setup: roles, workflows, contracts. Overview: [agent/README.md](agent/README.md) |
+| `docs/` | Rule documents and templates for the product documentation: [docs/README.md](docs/README.md) |
+| `team/` | Shared space of the humans: [ideas](team/ideas/README.md), [lessons learned](team/lessons-learned/README.md) |
+| `.claude/` | Claude Code settings and the token log hook |
+| [AGENTS.md](AGENTS.md) | Shared rules for humans and agents |
+| [CLAUDE.md](CLAUDE.md) | Entry point that Claude Code loads in every session |
+| [SETUP.md](SETUP.md) | Setting up a new project |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Personal onboarding for each human and their supervisor |
 
-Rule used when building this template (owner, 2026-12-03): **when unsure, include it** (marked as possibly
-GW2-specific); deleting later is easier than rediscovering a lesson.
+## What is in it
+
+- **Several humans, one supervisor each:** ownership through `owner::` labels, work areas, collision
+  checks, personal settings in an untracked `CLAUDE.local.md`.
+- **Specification to code:** a traceable chain with markers for assumptions and open questions
+  ([specification workflow](agent/SPECIFICATION_WORKFLOW.md)), then dispatch, review, rework and merge
+  ([implementation workflow](agent/IMPLEMENTATION_WORKFLOW.md)).
+- **Harness boundary:** coders never change the rules they work under; harness changes need a second
+  human's approval.
+- **Token log:** a hook records the token use of every human on a separate branch, without costing tokens.
+- **Parallel agents** at the supervisor's discretion, after a short check with its human.
+- **Escalation ladder** for recurring problems: story text, rule, deterministic check, skill.
+
+## Contributing
+
+Keep issues, branches, MRs and commits clean: see [working hygiene](AGENTS.md#working-hygiene).

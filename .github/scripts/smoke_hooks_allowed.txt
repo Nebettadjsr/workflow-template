@@ -1,7 +1,0 @@
-# Known smoke-script hooks that frontend/src does not have (check_smoke_hooks.py). Supervisor-owned.
-# "absent": the script deliberately asserts that the element does not exist.
-frontend/scripts/discovery-browser-smoke.mjs: [data-test=resolution-row]  # absent
-frontend/scripts/discovery-browser-smoke.mjs: [data-test=resolution-total-profit]  # absent
-frontend/scripts/profit-browser-smoke.mjs: [data-test=detail-quote-basis]  # absent
-frontend/scripts/profit-browser-smoke.mjs: [data-test=limit-note]  # absent (removed prose)
-frontend/scripts/profit-browser-smoke.mjs: [data-test=table-note]  # absent (removed prose)

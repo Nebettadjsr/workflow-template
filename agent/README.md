@@ -1,56 +1,82 @@
-> **Template note.** What belongs in `agent/`: the process (`DEVELOPMENT_WORKFLOW.md`), the role contracts
-> (`SUPERVISOR_INSTRUCTIONS.md`, `PLANNER_INSTRUCTIONS.md`; the coder's is `CLAUDE.md` at the root), rules
-> for running coders in parallel (`PARALLEL_CODERS.md`), when and how to write skills (`SKILLS.md`), the supervisor's lessons (`SUPERVISOR_LESSONS.md`)
-> and worked examples. Everything here is harness: only the supervisor changes it. The files are real GW2
-> copies; examples and issue numbers are GW2's.
+# How AI works in this repository
 
-# Agent development
-
-[AGENTS.md](../AGENTS.md) contains the shared binding instructions and the documentation map.
-[Development workflow](DEVELOPMENT_WORKFLOW.md) is the process reference, from request to merged result.
-[Comparison with the reference workflow](VIDEO_COMPARISON.md) records what this setup took from the
-workflow it was modelled on, how it implemented it, and what is still open.
+A map of the agent setup: who does what, how the chain from specification to code is split across the
+documents, and where each file is. This page holds no rules of its own; it links to the files that do.
 
 ## Roles
 
-A role is a set of responsibilities, not a model. Which model or session fills it can change without
-changing the contract.
+A role is a set of responsibilities, not a model. Which model fills a role can change without changing
+its contract.
 
 | Role | Does | Works on | Contract |
 |---|---|---|---|
-| Owner | Sets goals, decides product and budget questions, accepts new UI layouts, authorizes releases | everything | [AGENTS.md](../AGENTS.md) |
-| Supervisor | Writes the stories with the owner (play-back), releases them, dispatches runs, merges, triages harness feedback and drift findings, corrects the harness | the harness and the process; the application only on request | [SUPERVISOR_INSTRUCTIONS.md](SUPERVISOR_INSTRUCTIONS.md) |
-| Planner | Only for very large themes: cuts an approved specification into many bounded stories | the application and its documentation, never the harness | [PLANNER_INSTRUCTIONS.md](PLANNER_INSTRUCTIONS.md) |
-| Programmer | Implements one story with its tests and a report, in GitHub Actions | the application and its documentation, never the harness | [CLAUDE.md](../CLAUDE.md) |
-| Reviewer | Reviews every PR at its exact head commit | read-only | review rules in [AGENTS.md](../AGENTS.md) |
+| Human | Owns work packages, decides, approves stories and merges per their merge policy | everything in their work packages; the harness with a second human's approval | [AGENTS.md](../AGENTS.md), [getting started](../GETTING_STARTED.md) |
+| Supervisor | The human's interactive Claude Code session: prepares requirements and stories, dispatches the coder, follows runs and MRs, helps keep the harness healthy | the human's work packages and the harness | [SUPERVISOR_INSTRUCTIONS.md](SUPERVISOR_INSTRUCTIONS.md) |
+| Coder | Implements one released story with tests and a run report, in the GitLab pipeline | the application and its documentation, never the harness | [CODER_INSTRUCTIONS.md](CODER_INSTRUCTIONS.md) |
+| Reviewer | Reviews every MR at its current head; ideally a different LLM than the coder | read-only | [Code Review Rules](../AGENTS.md#code-review-rules) |
 
-Current assignment: the supervisor is an interactive Claude Code session with the owner, the programmer
-is Claude Code in GitHub Actions (`claude.yml`), and the reviewer is the native Codex PR review. The
-planner role is assigned explicitly, only for very large themes; normal stories come from the supervisor.
+Each human has their own supervisor; all supervisors share one contract, and personal settings live in
+the human's untracked `CLAUDE.local.md`.
 
-## Files in this folder
+## The chain
 
-| File | Responsibility |
+```text
+specification
+        │
+        │   SPECIFICATION_WORKFLOW.md
+        │   breakdown, requirements, technical analysis, traceability, drift checks
+        ▼
+released story
+        │
+        │   IMPLEMENTATION_WORKFLOW.md
+        │   dispatch, coder run, pipeline, review, rework, merge
+        ▼
+merged code
+```
+
+- [SPECIFICATION_WORKFLOW.md](SPECIFICATION_WORKFLOW.md): from the specification to released
+  stories. The human and the supervisor work step by step; nothing happens on its own.
+- [IMPLEMENTATION_WORKFLOW.md](IMPLEMENTATION_WORKFLOW.md): from a released story to merged code. This is
+  where the coder works as autonomously as possible.
+
+## Reading order for an agent
+
+1. [CLAUDE.md](../CLAUDE.md): entry point, routes to the role.
+2. [AGENTS.md](../AGENTS.md): shared binding rules.
+3. The role contract from the table above.
+4. [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) when the task needs the project background.
+
+## Files
+
+**Repository root**
+
+| File | Purpose |
 |---|---|
-| [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md) | The implemented process: release, programmer run, CI, review, merge, rework, harness boundary, drift check, recovery, deployment |
-| [`SUPERVISOR_INSTRUCTIONS.md`](SUPERVISOR_INSTRUCTIONS.md) | Readiness, release, supervised merge, harness stewardship, deployment care |
-| [`PLANNER_INSTRUCTIONS.md`](PLANNER_INSTRUCTIONS.md) | Story planning method and handoff |
-| [`VIDEO_COMPARISON.md`](VIDEO_COMPARISON.md) | Reference workflow versus this implementation, and the open items |
-| [`PARALLEL_CODERS.md`](PARALLEL_CODERS.md) | When two coder runs may work at the same time, and the log comparing one and two coders |
-| [`SKILLS.md`](SKILLS.md) | When a skill is needed (and when it is too much), how to write and test one, the skill registry and candidate log |
-| [`PO_SUPERVISOR_COWORK_EXAMPLE_2026-12-02.md`](PO_SUPERVISOR_COWORK_EXAMPLE_2026-12-02.md) | Worked example: Order Book, a second coder and Crafting Profit load times, from idea to production in two days |
+| [CLAUDE.md](../CLAUDE.md) | Entry point that Claude Code loads in every session |
+| [AGENTS.md](../AGENTS.md) | Shared rules: ownership, hygiene, harness boundary, review rules, documentation map |
+| [GETTING_STARTED.md](../GETTING_STARTED.md) | Onboarding for humans and their supervisors; template for `CLAUDE.local.md` |
+| `CLAUDE.local.md` | Personal supervisor settings; untracked, one per human |
+| `.claude/settings.json`, `.claude/hooks/tokenlog.ps1` | Hook and script that write the token log |
+| `.tokenlog/` | Local worktree of the branch `tokenlog` with the token logs; untracked |
 
-The programmer's instructions are [`../CLAUDE.md`](../CLAUDE.md); the shared rules and the native
-review guidance are [`../AGENTS.md`](../AGENTS.md).
+**agent/**
 
-## The harness boundary
+| File | Purpose |
+|---|---|
+| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | What the project is, its goals, the team |
+| [SPECIFICATION_WORKFLOW.md](SPECIFICATION_WORKFLOW.md) | From the specification to stories |
+| [IMPLEMENTATION_WORKFLOW.md](IMPLEMENTATION_WORKFLOW.md) | From a story to merged code; open pipeline points |
+| [SUPERVISOR_INSTRUCTIONS.md](SUPERVISOR_INSTRUCTIONS.md) | Shared supervisor contract |
+| [CODER_INSTRUCTIONS.md](CODER_INSTRUCTIONS.md) | Coder contract |
+| [SKILLS.md](SKILLS.md) | Escalation ladder, signals, when and how to write a skill |
+| [PARALLEL_AGENTS.md](PARALLEL_AGENTS.md) | When and how a supervisor runs several agents at the same time |
 
-The harness (this folder, `.github/`, `tasks/`, `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`, the rule
-documents and the quality-gate configuration) belongs to the owner and the supervisor. The programmer
-and the planner work only on the application and never change it; they send proposals as
-`## Harness feedback` ([boundary](../AGENTS.md#scope-and-the-harness-boundary)).
+**docs/** (rule documents)
 
-GitHub issues, PRs and Actions runs own execution state. Open owner goals are kept in the pinned backlog
-issue (#398). Historical story contracts, user decisions and architecture requests are under
-[`docs/archive/agent/`](../docs/archive/agent); the retired executable Python workflow is recoverable from
-the `pre-github-flow` tag. Do not update archive status fields to represent current progress.
+| File | Purpose |
+|---|---|
+| [CODING_GUIDELINES.md](../docs/CODING_GUIDELINES.md) | Working rules, code style, language and framework rules |
+| [TEST_STRATEGY.md](../docs/TEST_STRATEGY.md) | Test layers, commands, coverage policy |
+
+Everything listed here belongs to the harness: coders read it but never change it
+([boundary](../AGENTS.md#scope-and-the-harness-boundary)).

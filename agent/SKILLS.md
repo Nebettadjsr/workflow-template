@@ -1,146 +1,119 @@
-# Skills: when to write one, how to write it, how to keep it honest
+# Escalation ladder and skills
 
-Owner request 2026-12-03, adapted from the `writing-skills` method of obra/superpowers (commit
-`22f0b463`, MIT): skills are written like test-driven code, and the hard part is knowing **when a
-skill is needed and when it is too much**. The supervisor owns this file and the skill registry below.
+What to do when something goes wrong repeatedly, when a skill is the right answer and when it is too much,
+and how to write one. Adapted from the `writing-skills` method of obra/superpowers (MIT): skills are
+written like test-driven code.
 
 ## 1. What a skill is here
 
 A skill is a short Markdown procedure in `.claude/skills/<name>/SKILL.md` that an agent loads when its
 `description` matches the situation. It costs context in every run where it loads, and it can be ignored
-under pressure. So a skill is the **last** step of an escalation ladder, not the first.
+under pressure. So a skill is the **last** step of the escalation ladder, not the first.
 
 ## 2. The escalation ladder (pick the lowest step that works)
 
 | Step | Use when | Example |
 |---|---|---|
-| 1. Story text | A one-off need of one story | "Keep the Calculation box unchanged" |
-| 2. Rule in a maintained document | A lasting rule that a short sentence can state (`AGENTS.md`, `CLAUDE.md`, coding/test/UX guidelines, UI_SPEC) | "No layout shift: reserve space" |
-| 3. Deterministic check | The rule can be checked by a machine (test, lint, script, CI job, merge-gate condition) | Change scope job; doc link check; geometry check in the browser smoke |
-| 4. Skill | A **multi-step judgment procedure** that agents get wrong although the rule exists, and that no machine can check | `boundary-review`: think through boundaries and failure modes before reporting |
+| 1. Story text | a one-off need of one story | "Keep the existing message format unchanged" |
+| 2. Rule in a maintained document | a lasting rule that a short sentence can state (`AGENTS.md`, a contract, the coding guidelines) | "Every `switch` has a `default` branch" (O19) |
+| 3. Deterministic check | the rule can be checked by a machine (test, lint, Checkstyle, script, pipeline job) | a Checkstyle rule for O19 |
+| 4. Skill | a **multi-step judgment procedure** that agents get wrong although the rule exists, and that no machine can check | a checklist for boundary and failure cases before the run report |
 
 Prefer a deterministic check over a skill whenever possible: it cannot be rationalised away and costs no
 context. A skill may also wrap a tool (a script plus the instructions to use it).
 
-## 3. Recognising the need (signals)
+## 3. Signals
 
-The supervisor keeps the candidate log in section 7 and adds a line whenever one of these happens:
+Each supervisor watches for these signals in its own human's work:
 
-- **Repeated finding:** the same *category* of Codex finding or owner complaint appears in **3 or more PRs
-  across at least 2 different stories within 30 days** (examples from GW2: unrequested layout changes;
-  missing boundary cases; smoke scripts not updated with renamed markup).
+- **The human has to repeat themselves:** the human corrects the supervisor a second time on the same
+  topic or step.
+- **Repeated finding:** the same *category* of review finding appears in two or more stories.
 - **Rule exists but is broken:** a written rule (step 2) is violated twice after it was written. The agent
-  knows the rule but does not apply it under pressure, which is the classic case for a skill with a table
-  of excuses.
-- **Rework cost:** two or more rework rounds on different PRs caused by the same kind of miss.
-- **Owner has to repeat themselves:** the owner states the same expectation a second time.
-- **A procedure the supervisor writes into every story by hand:** the same checklist pasted into issue
-  bodies again and again.
+  knows the rule but does not apply it under pressure; this is the classic case for a skill.
+- **Rework cost:** two or more rework rounds caused by the same kind of miss.
+- **Manual repetition:** the supervisor writes the same procedure into stories by hand again and again.
 
-One occurrence is never a signal. Fix it in the story (step 1) and note it.
+One occurrence is never a signal: fix it in the story (step 1) and note it in the candidate log.
 
-## 4. When it is too much (guards)
+**Each supervisor sees only its own human's work.** A supervisor does not know what the other supervisors
+observe. Therefore:
+
+- each supervisor keeps its own candidate log locally (section 7);
+- when a signal is reached, the supervisor tells its human and proposes a `harness-feedback` issue, so the
+  whole team can see it;
+- the humans compare their observations and merge duplicates; two humans with the same signal is
+  strong evidence.
+
+## 4. When a skill is too much (guards)
 
 A candidate becomes a skill only if **all** of these hold:
 
-1. **Evidence:** at least 2 real past failures can be reproduced (section 5, baseline). No baseline
-   failure, no skill.
-2. **Lower steps tried:** a rule exists (step 2) and was broken, or the content is too long or
-   procedural for a rule, and no deterministic check can do it (step 3).
-3. **Budget:** the coder has at most **5 skills** in total; a `SKILL.md` stays under about **150
-   lines** (move references to separate files that load only when needed). Adding a sixth skill means
-   archiving or merging one.
-4. **Narrow trigger:** the `description` names the concrete situation ("Use when a story changes page
-   layout"), never "always" or "for every task". A skill that should load in every run belongs in
-   `CLAUDE.md` instead.
+1. **Evidence:** at least 2 real failures can be reproduced (section 5, RED). No observed failure, no skill.
+2. **Lower steps tried:** a rule exists (step 2) and was broken, or the content is too long or procedural
+   for a rule, and no deterministic check can do it (step 3).
+3. **Budget:** the coder has at most **5 skills** in total; a `SKILL.md` stays under about **150 lines**
+   (references go to separate files that load only when needed). A sixth skill means archiving or merging
+   one.
+4. **Narrow trigger:** the `description` names the concrete situation ("Use when a story changes a
+   message format"), never "always" or "for every task". A skill that should load in every run belongs
+   in the contract instead.
 5. **One job:** one skill, one procedure. No grab-bag skills.
 
-**Archive** a skill (move it to `docs/archive/agent/skills/`, with a line on why) when, after about 6 stories in which it loaded,
-the target metric did not improve, or when it has not loaded in 60 days, or when a deterministic check
-has taken over its job.
+Remove a skill when, after about 6 stories in which it loaded, its target metric did not improve, or
+when a deterministic check has taken over its job.
 
 ## 5. How to write one (test-driven)
 
 **RED: watch it fail without the skill.**
-1. Take 2-3 real past cases from the candidate log (the issue text, the starting commit, what went wrong).
-2. Run a fresh coder session on each case *without* the skill (headless `claude -p` in a scratch worktree,
-   or a `test_run` dispatch), with the same instructions the real run had.
-3. Record exactly what it did wrong and which excuses it gave ("kept it consistent with Profit", "the
-   reviewer asked for it"). Without an observed failure the skill teaches the wrong thing.
+1. Take 2-3 real cases from the candidate log (the issue text, the starting commit, what went wrong).
+2. Run a fresh coder session on each case *without* the skill, with the same instructions the real run
+   had.
+3. Record exactly what it did wrong and which excuses it gave. Without an observed failure the skill
+   teaches the wrong thing.
 
 **GREEN: write the smallest skill that fixes these cases.**
 - Frontmatter `name` and a narrow `description` that names the trigger situation.
 - The procedure as numbered steps with a checkable result per step.
-- One good example from the real cases. No narrative about how the problem was found.
+- One good example from the real cases.
 
-**PRESSURE: test it against the pressures our agents really meet.**
-Nobody in this harness talks to the coder: it reads the issue and the supervisor's directions, Codex
-findings (factual, never in capitals), CI output and its own turn counter. Pressure is therefore never
-tone. It is a situation in which skipping the procedure looks like the quickest way to finish. Only use
-pressures that section 8 has observed; do not invent scenarios (no angry owner, no deadline, no
-"the reviewer insists"). The observed list on 2026-12-04 (data since 2026-12-01: 43 story PRs, 62 Codex
-findings, 49 rework directions, 99 coder runs):
+**PRESSURE: test it against pressures that were really observed.** Nobody talks to the coder: it reads
+the issue, the supervisor's directions, review findings, pipeline output and its own turn counter.
+Pressure is therefore a situation in which skipping the procedure looks like the quickest way to finish
+(for example a low turn budget). Use only pressures that were observed; do not invent scenarios.
 
-| Observed pressure | Where it showed | The skill holds if the agent ... |
-|---|---|---|
-| Turn budget runs out | 3 of 99 runs ended at 41 turns (#555 rework 2, #584, #646) | reports what is unverified instead of claiming "pass"; rerun the case with a low `--max-turns` |
-| Red CI after a rename | browser smoke scripts still used old selectors or texts (#567, #582, #605, #653, #656, #663) | searches `frontend/scripts/` for every changed selector and text and updates the hits in the same run |
-| Fix chains in stateful code | a fix caused the next finding, mostly around leaving a page while work runs (#580, #582, #606, #615, #616, #583: 7 findings in 5 rounds) | checks deactivation, retry and cache reuse for the whole flow before reporting, not only the reported line |
-| "Every page" done on some pages | #578, #585, #600, #603, #604 | lists each place the criterion names and shows evidence per place |
-| Imprecise or too large story | unrequested layout changes (#653, #654); oversized UI story (#646) | supervisor: plays the result back to the owner (owner's words vs. proposals, sketch for anything visible) before writing the story; `## Change`; builder check; split before dispatch |
+**REFACTOR: close the loopholes.** For every way the agent still slipped, add an explicit
+"do not ... even if ..." sentence, a row in a short excuses table (excuse → why it is wrong), or a
+red-flag line ("If you are about to ..., stop"). Rerun everything after each change.
 
-Not observed so far: Codex asking for features beyond the issue, and later review rounds contradicting
-earlier ones. If the weekly review sees them, they get a row here.
+**SHIP:** as a harness MR with the evidence and a second human's approval; register it in section 6;
+the test cases go to `.claude/skills/<name>/evals/` so the skill can be retested after edits.
 
-Each scenario is a small file: the starting commit, the real issue text and directions, the condition
-(for example a lowered turn limit or the failing CI output), the expected behaviour and the failure
-signs ("should pass" without a command, an unlisted file in the diff, a criterion place without evidence).
+## 6. Registry
 
-**REFACTOR: close the loopholes.**
-- For every way the agent still slipped, add one of: an explicit "do not … even if …" sentence, a row in
-  a short **excuses table** (excuse → why it is wrong), or a red-flag line ("If you are about to …,
-  stop").
-- Rerun everything after each change.
+Each skill has one target metric, measured over the next ~6 stories where it loads and compared with
+the stories before: review findings of its category per MR, rework rounds caused by its category, or
+tokens per run (so the skill's context cost stays visible).
 
-**SHIP**: through a supervisor PR with Codex review; register it in section 6; scenarios go to
-`.claude/skills/<name>/evals/` (prompt, starting commit, expected behaviour) so it can be retested
-after edits.
-
-## 6. Measuring and the registry
-
-Each skill has one target metric, measured over the next ~6 stories where it loads, compared with the
-same number of stories before it:
-- review findings of its category per PR (from the Codex threads),
-- rework rounds per PR caused by its category,
-- turns and cost per run (from the run metrics), so the skill's context cost stays visible.
-
-| Skill | Trigger | Baseline evidence | Target metric | Introduced | Review due |
-|---|---|---|---|---|---|
-| `boundary-review` | coder, after implementation and tests pass, before the report | Codex findings on #456, #458, #465 (boundary and failure modes) | boundary-category findings per PR | 2026-11-29 | retest with this method by 2026-12-20 |
+| Skill | Trigger | Evidence | Target metric | Introduced |
+|---|---|---|---|---|
+| | | | | |
 
 ## 7. Candidate log
 
-| Date | Signal | Occurrences | Lowest step tried | Status |
-|---|---|---|---|---|
-| 2026-12-03 | Unrequested layout changes (coder copied a whole reference layout; headings moved at an untested width) | #654, #653 (owner review), 2 stories | Step 2 (Change / Must stay unchanged, PR #659); 2026-12-05 owner: the cause was unclear agreement between owner and supervisor, so the coder-side rules (mandatory Must stay unchanged, screenshot comparison, revert rule) were removed and replaced by the owner play-back | Watch whether results still differ from what was agreed |
-| 2026-12-03 | Smoke scripts not updated after markup or text renames | #567, #582, #605, #653, #656, #663 (twice): 8 PRs, 6 stories | Step 2 (rule in `CLAUDE.md`) and step 3 (`check_smoke_hooks.py` in CI, 2026-12-04) | Done; watch whether text-based checks (not hooks) still break |
-| 2026-12-03 | Long rework chains on one PR (4 rounds on #653, 3 on #654/#655, 5 on #583) | 4 PRs | Step 2 (rework cap, PR #666) | Watch |
-| 2026-12-04 | Leaving a page while work runs (KeepAlive deactivation, abandoned recovery, cached reuse) | #580, #582, #606, #615, #616: about 10 findings | Step 1 (rework directions) | Skill candidate: a section in `boundary-review` rather than a new skill; RED with #582 and #606 first |
-| 2026-12-04 | Criterion says "every"/"all" but only some places done | #578, #600, #603, #604 | Step 2 (rule in `CLAUDE.md`, 2026-12-04) | Watch |
-| 2026-12-04 | Turn limit reached | #555, #584, #646 (3 of 99 runs) | Step 1 (narrowed directions, recovery) | Watch; supervisor splits stories that touch many pages |
+Each supervisor keeps its candidate log in a local, untracked file (path in `CLAUDE.local.md`), with one
+line per observation:
 
-## 8. Weekly review
+```
+| Date | Signal | Occurrences (stories, MRs) | Lowest step tried | Status |
+```
 
-The ladder says what to do once a signal is seen; the weekly review makes sure someone looks. On the
-first supervisor prompt on Sunday morning (or the next prompt after it, if there is none on Sunday):
+## 8. Review
 
-1. Run `python .github/scripts/weekly_review_data.py --days 7`. It lists the story PRs with commits,
-   Codex findings and rework directions, every Codex finding title, the red CI runs and the coder runs
-   with turn-limit failures. It is read-only and does not classify.
-2. Group the findings into weaknesses (same cause, not same file). Count stories, not comments.
-3. Update the candidate log (section 7) and the observed-pressure table (section 5); add a row for
-   anything new, close rows that stayed quiet for 30 days.
-4. Apply the ladder to every row that crossed a signal in section 3: lowest step first.
-5. Check the registry metrics in section 6 for skills whose review is due.
-6. Tell the owner in a few lines: top weaknesses of the week, what changed, what is only watched.
-   Changes go into one supervisor PR; a quiet week needs no PR.
+The ladder says what to do once a signal is seen; the review makes sure someone looks. Each supervisor
+reviews its candidate log at a pace that fits the [working mode](PROJECT_CONTEXT.md#working-mode) (in an
+intensive mode every few hours, not once a day):
+
+1. Group the entries into weaknesses (same cause, not same file). Count stories, not comments.
+2. Apply the ladder to every entry that reached a signal (section 3): lowest step first.
+3. Tell the human in a few lines: what reached a signal, what is proposed, what is only watched.
